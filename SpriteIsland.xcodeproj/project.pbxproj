@@ -5,6 +5,17 @@
 	};
 	objectVersion = 56;
 	objects = {
+		88F2B157C4BE4779BC36F7FE = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			name = Assets.xcassets;
+			path = SpriteIsland/App/Assets.xcassets;
+			sourceTree = SOURCE_ROOT;
+		};
+		EBD58BC470B8472C8EFF9FD2 = {
+			isa = PBXBuildFile;
+			fileRef = 88F2B157C4BE4779BC36F7FE;
+		};
 		9A735E38BEA772611E9787AE = {
 			isa = PBXFileReference;
 			lastKnownFileType = image.gif;
@@ -141,6 +152,7 @@
 		FC4A695F02A8A53A129DCB9A = {
 			isa = PBXGroup;
 			children = (
+				88F2B157C4BE4779BC36F7FE,
 				9A735E38BEA772611E9787AE,
 				867B30F0B2708062C4CF0A49,
 				50F8D471604DEE204CBDF5A1,
@@ -372,6 +384,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				EBD58BC470B8472C8EFF9FD2,
 				D7E7C7CD48FB6ECC90330877,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -413,6 +426,7 @@
 			name = Debug;
 			buildSettings = {
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				PRODUCT_BUNDLE_IDENTIFIER = com.swarittumuluri.spriteisland;
 				INFOPLIST_FILE = SpriteIsland/App/Info.plist;
 				CODE_SIGN_STYLE = Automatic;
@@ -429,6 +443,7 @@
 			name = Release;
 			buildSettings = {
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				PRODUCT_BUNDLE_IDENTIFIER = com.swarittumuluri.spriteisland;
 				INFOPLIST_FILE = SpriteIsland/App/Info.plist;
 				CODE_SIGN_STYLE = Automatic;
