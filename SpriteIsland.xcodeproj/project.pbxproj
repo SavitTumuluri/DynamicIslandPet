@@ -1,0 +1,550 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		9A735E38BEA772611E9787AE = {
+			isa = PBXFileReference;
+			lastKnownFileType = image.gif;
+			name = Example.gif;
+			path = SpriteIsland/App/Example.gif;
+			sourceTree = SOURCE_ROOT;
+		};
+		867B30F0B2708062C4CF0A49 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Importer.swift;
+			path = SpriteIsland/App/Importer.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		50F8D471604DEE204CBDF5A1 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			name = Info.plist;
+			path = SpriteIsland/App/Info.plist;
+			sourceTree = SOURCE_ROOT;
+		};
+		A4D7E20FA334C3644B0F7151 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = SpriteIslandApp.swift;
+			path = SpriteIsland/App/SpriteIslandApp.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		AB6B72C40B822A1E0CE3F72C = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = StudioView.swift;
+			path = SpriteIsland/App/StudioView.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		98F510D12B6027C97A7F410A = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Sprite.swift;
+			path = SpriteIsland/Shared/Sprite.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		491D202F106FCDE57D8D1BFC = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = SpriteActivity.swift;
+			path = SpriteIsland/Shared/SpriteActivity.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		92A4F6E584C0D53CA0418FA7 = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			name = SecondMask0.ttf;
+			path = SpriteIsland/Extension/Fonts/SecondMask0.ttf;
+			sourceTree = SOURCE_ROOT;
+		};
+		62DBA47AFE634F37E43EFC16 = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			name = SecondMask1.ttf;
+			path = SpriteIsland/Extension/Fonts/SecondMask1.ttf;
+			sourceTree = SOURCE_ROOT;
+		};
+		C046EF3FA6E0C08675728324 = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			name = SecondMask2.ttf;
+			path = SpriteIsland/Extension/Fonts/SecondMask2.ttf;
+			sourceTree = SOURCE_ROOT;
+		};
+		8070506342E942CEAD56E8BE = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			name = SecondMask3.ttf;
+			path = SpriteIsland/Extension/Fonts/SecondMask3.ttf;
+			sourceTree = SOURCE_ROOT;
+		};
+		6CDD4864204BC9283FE1FA56 = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			name = SecondMask4.ttf;
+			path = SpriteIsland/Extension/Fonts/SecondMask4.ttf;
+			sourceTree = SOURCE_ROOT;
+		};
+		DB272A3F61ED37D41D4B4ADC = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			name = SecondMask5.ttf;
+			path = SpriteIsland/Extension/Fonts/SecondMask5.ttf;
+			sourceTree = SOURCE_ROOT;
+		};
+		4EEA2BE3476FB4493441FB7C = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			name = SecondMask6.ttf;
+			path = SpriteIsland/Extension/Fonts/SecondMask6.ttf;
+			sourceTree = SOURCE_ROOT;
+		};
+		6CF0928C07929627F7E75D8D = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			name = SecondMask7.ttf;
+			path = SpriteIsland/Extension/Fonts/SecondMask7.ttf;
+			sourceTree = SOURCE_ROOT;
+		};
+		DCBBF9E2F06A5AA257BF9945 = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			name = SecondMask8.ttf;
+			path = SpriteIsland/Extension/Fonts/SecondMask8.ttf;
+			sourceTree = SOURCE_ROOT;
+		};
+		EBFD7C53A467882EE0BC638C = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			name = SecondMask9.ttf;
+			path = SpriteIsland/Extension/Fonts/SecondMask9.ttf;
+			sourceTree = SOURCE_ROOT;
+		};
+		4D13BEEE1F4C30B5E9B80617 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			name = Info.plist;
+			path = SpriteIsland/Extension/Info.plist;
+			sourceTree = SOURCE_ROOT;
+		};
+		5684C27B786C786C7EC75E75 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = IslandWidget.swift;
+			path = SpriteIsland/Extension/IslandWidget.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		FC4A695F02A8A53A129DCB9A = {
+			isa = PBXGroup;
+			children = (
+				9A735E38BEA772611E9787AE,
+				867B30F0B2708062C4CF0A49,
+				50F8D471604DEE204CBDF5A1,
+				A4D7E20FA334C3644B0F7151,
+				AB6B72C40B822A1E0CE3F72C,
+			);
+			name = App;
+			sourceTree = "<group>";
+		};
+		50D0D8DD11A959484CB838E0 = {
+			isa = PBXGroup;
+			children = (
+				98F510D12B6027C97A7F410A,
+				491D202F106FCDE57D8D1BFC,
+			);
+			name = Shared;
+			sourceTree = "<group>";
+		};
+		659087D3CA23DB6AE11E0A43 = {
+			isa = PBXGroup;
+			children = (
+				92A4F6E584C0D53CA0418FA7,
+				62DBA47AFE634F37E43EFC16,
+				C046EF3FA6E0C08675728324,
+				8070506342E942CEAD56E8BE,
+				6CDD4864204BC9283FE1FA56,
+				DB272A3F61ED37D41D4B4ADC,
+				4EEA2BE3476FB4493441FB7C,
+				6CF0928C07929627F7E75D8D,
+				DCBBF9E2F06A5AA257BF9945,
+				EBFD7C53A467882EE0BC638C,
+				4D13BEEE1F4C30B5E9B80617,
+				5684C27B786C786C7EC75E75,
+			);
+			name = Extension;
+			sourceTree = "<group>";
+		};
+		D4BF91D4D6B91671F0248491 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.app-extension;
+			includeInIndex = 0;
+			path = IslandWidget.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		DFC1CDC0D7F427E6F2976751 = {
+			isa = PBXBuildFile;
+			fileRef = 98F510D12B6027C97A7F410A;
+		};
+		8636DA44181124EFB33094C6 = {
+			isa = PBXBuildFile;
+			fileRef = 491D202F106FCDE57D8D1BFC;
+		};
+		42A5B7774E63D31E53B1D00D = {
+			isa = PBXBuildFile;
+			fileRef = 5684C27B786C786C7EC75E75;
+		};
+		C54D7466023C5C844BDE6092 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DFC1CDC0D7F427E6F2976751,
+				8636DA44181124EFB33094C6,
+				42A5B7774E63D31E53B1D00D,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2DC4A9C17E262B6BE2CFE068 = {
+			isa = PBXBuildFile;
+			fileRef = 92A4F6E584C0D53CA0418FA7;
+		};
+		33F65182ED8F0B0B33DC9E51 = {
+			isa = PBXBuildFile;
+			fileRef = 62DBA47AFE634F37E43EFC16;
+		};
+		6DB14D5227C77A77AE2273E6 = {
+			isa = PBXBuildFile;
+			fileRef = C046EF3FA6E0C08675728324;
+		};
+		A15E99F7E7BFCF7941EAEF62 = {
+			isa = PBXBuildFile;
+			fileRef = 8070506342E942CEAD56E8BE;
+		};
+		F662DEF8BF1AC0A26FEF91BF = {
+			isa = PBXBuildFile;
+			fileRef = 6CDD4864204BC9283FE1FA56;
+		};
+		76E3A28AA3665811E7497097 = {
+			isa = PBXBuildFile;
+			fileRef = DB272A3F61ED37D41D4B4ADC;
+		};
+		D129514657CD2AD7FB7884EB = {
+			isa = PBXBuildFile;
+			fileRef = 4EEA2BE3476FB4493441FB7C;
+		};
+		1F0C471B6CB997B240F17345 = {
+			isa = PBXBuildFile;
+			fileRef = 6CF0928C07929627F7E75D8D;
+		};
+		9E5ED9C0D06010808890EB54 = {
+			isa = PBXBuildFile;
+			fileRef = DCBBF9E2F06A5AA257BF9945;
+		};
+		C6113F26FE16B22E27A51CB8 = {
+			isa = PBXBuildFile;
+			fileRef = EBFD7C53A467882EE0BC638C;
+		};
+		578FE4149753FF684D61AE88 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2DC4A9C17E262B6BE2CFE068,
+				33F65182ED8F0B0B33DC9E51,
+				6DB14D5227C77A77AE2273E6,
+				A15E99F7E7BFCF7941EAEF62,
+				F662DEF8BF1AC0A26FEF91BF,
+				76E3A28AA3665811E7497097,
+				D129514657CD2AD7FB7884EB,
+				1F0C471B6CB997B240F17345,
+				9E5ED9C0D06010808890EB54,
+				C6113F26FE16B22E27A51CB8,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6AF64B1DEE2B33F79D59EA5F = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.swarittumuluri.spriteisland.widget;
+				INFOPLIST_FILE = SpriteIsland/Extension/Info.plist;
+				CODE_SIGN_STYLE = Automatic;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				SKIP_INSTALL = YES;
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				SWIFT_OPTIMIZATION_LEVEL = -Onone;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+			};
+		};
+		B9FCA448A2D7FEDC3881D524 = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.swarittumuluri.spriteisland.widget;
+				INFOPLIST_FILE = SpriteIsland/Extension/Info.plist;
+				CODE_SIGN_STYLE = Automatic;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				SKIP_INSTALL = YES;
+				APPLICATION_EXTENSION_API_ONLY = YES;
+			};
+		};
+		5D34838CDF437CAFACD0B4C3 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6AF64B1DEE2B33F79D59EA5F,
+				B9FCA448A2D7FEDC3881D524,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		369160341E4743269FD0E931 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5D34838CDF437CAFACD0B4C3;
+			buildPhases = (
+				C54D7466023C5C844BDE6092,
+				578FE4149753FF684D61AE88,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = IslandWidget;
+			productName = IslandWidget;
+			productReference = D4BF91D4D6B91671F0248491;
+			productType = com.apple.product-type.app-extension;
+		};
+		AFC354A443A9EA58CE830822 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = SpriteIsland.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		15BE087E9D0279AEDDAC0390 = {
+			isa = PBXBuildFile;
+			fileRef = 867B30F0B2708062C4CF0A49;
+		};
+		1BA2C3DF87D1F0D7290599A3 = {
+			isa = PBXBuildFile;
+			fileRef = A4D7E20FA334C3644B0F7151;
+		};
+		C8A9550CAE0E161C827155F0 = {
+			isa = PBXBuildFile;
+			fileRef = AB6B72C40B822A1E0CE3F72C;
+		};
+		58C34593E80667F88103C8E5 = {
+			isa = PBXBuildFile;
+			fileRef = 98F510D12B6027C97A7F410A;
+		};
+		EFFB11EDB2D382F807514CB4 = {
+			isa = PBXBuildFile;
+			fileRef = 491D202F106FCDE57D8D1BFC;
+		};
+		5D82A2B77C236B1E3C305C10 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				15BE087E9D0279AEDDAC0390,
+				1BA2C3DF87D1F0D7290599A3,
+				C8A9550CAE0E161C827155F0,
+				58C34593E80667F88103C8E5,
+				EFFB11EDB2D382F807514CB4,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D7E7C7CD48FB6ECC90330877 = {
+			isa = PBXBuildFile;
+			fileRef = 9A735E38BEA772611E9787AE;
+		};
+		12140B559CDC8450DCA337A8 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D7E7C7CD48FB6ECC90330877,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		792496CDF1C1B5B9AD44046C = {
+			isa = PBXBuildFile;
+			fileRef = D4BF91D4D6B91671F0248491;
+			settings = {
+				ATTRIBUTES = (
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+		CFFF27C96089B93150F3553B = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				792496CDF1C1B5B9AD44046C,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D799BAE6088A90139B415FCC = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DC76E9F0C0006E8F919E0C51;
+			proxyType = 1;
+			remoteGlobalIDString = 369160341E4743269FD0E931;
+			remoteInfo = IslandWidget;
+		};
+		E9FAD0C6CD43534327C0AF90 = {
+			isa = PBXTargetDependency;
+			target = 369160341E4743269FD0E931;
+			targetProxy = D799BAE6088A90139B415FCC;
+		};
+		7613812614D7E2F474062F0C = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.swarittumuluri.spriteisland;
+				INFOPLIST_FILE = SpriteIsland/App/Info.plist;
+				CODE_SIGN_STYLE = Automatic;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				SWIFT_OPTIMIZATION_LEVEL = -Onone;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+			};
+		};
+		27878332AC5A8817B181790D = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.swarittumuluri.spriteisland;
+				INFOPLIST_FILE = SpriteIsland/App/Info.plist;
+				CODE_SIGN_STYLE = Automatic;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+			};
+		};
+		C85C9CC79B5BE20980E569C1 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7613812614D7E2F474062F0C,
+				27878332AC5A8817B181790D,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		8374094AB6ABB595E59CC659 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C85C9CC79B5BE20980E569C1;
+			buildPhases = (
+				5D82A2B77C236B1E3C305C10,
+				12140B559CDC8450DCA337A8,
+				CFFF27C96089B93150F3553B,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E9FAD0C6CD43534327C0AF90,
+			);
+			name = SpriteIsland;
+			productName = SpriteIsland;
+			productReference = AFC354A443A9EA58CE830822;
+			productType = com.apple.product-type.application;
+		};
+		FBDC4F23F93125BBEEAE800C = {
+			isa = PBXGroup;
+			children = (
+				D4BF91D4D6B91671F0248491,
+				AFC354A443A9EA58CE830822,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B28B7AF69320201D1CF206EB = {
+			isa = PBXGroup;
+			children = (
+				FC4A695F02A8A53A129DCB9A,
+				50D0D8DD11A959484CB838E0,
+				659087D3CA23DB6AE11E0A43,
+				FBDC4F23F93125BBEEAE800C,
+			);
+			sourceTree = "<group>";
+		};
+		89E1FD6268CC0F221A2BE178 = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				SWIFT_VERSION = 5.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				CLANG_ENABLE_MODULES = YES;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_OPTIMIZATION_LEVEL = -Onone;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+			};
+		};
+		E6DE6C99132752C914FEF632 = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				SWIFT_VERSION = 5.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				CLANG_ENABLE_MODULES = YES;
+				SUPPORTS_MACCATALYST = NO;
+			};
+		};
+		862894B703A6DEDF96A9DD6C = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				89E1FD6268CC0F221A2BE178,
+				E6DE6C99132752C914FEF632,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DC76E9F0C0006E8F919E0C51 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 2630;
+				LastUpgradeCheck = 2630;
+			};
+			buildConfigurationList = 862894B703A6DEDF96A9DD6C;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = B28B7AF69320201D1CF206EB;
+			productRefGroup = FBDC4F23F93125BBEEAE800C;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				8374094AB6ABB595E59CC659,
+				369160341E4743269FD0E931,
+			);
+		};
+	};
+	rootObject = DC76E9F0C0006E8F919E0C51;
+}
