@@ -6,12 +6,32 @@ import UniformTypeIdentifiers
 private let mint = Color(red: 0.53, green: 0.96, blue: 0.78)
 private let surface = Color(red: 0.10, green: 0.12, blue: 0.13)
 
+private struct PreviewSchedule: TimelineSchedule {
+    let epoch: Date
+    let islandInterval: TimeInterval
+    let original: GIFPreview?
+    let paused: Bool
+
+    func entries(from startDate: Date, mode: Mode) -> UnfoldFirstSequence<Date> {
+        sequence(first: startDate) { date in
+            guard !paused else { return nil }
+            // Move just beyond this boundary to avoid rounding back onto the same frame.
+            let elapsed = max(0, date.timeIntervalSince(epoch)) + 0.00001
+            let islandWait = islandInterval - elapsed.truncatingRemainder(dividingBy: islandInterval)
+            let wait = min(islandWait, original?.timeToNextFrame(at: elapsed) ?? islandWait)
+            return epoch.addingTimeInterval(elapsed + wait + 0.00001)
+        }
+    }
+}
+
 struct StudioView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @AppStorage("poseSpeed") private var speed: PoseSpeed = .regular
+    @AppStorage("poseSpeed") private var speed: PoseSpeed = PoseSpeed.supported.first ?? .regular
+    @AppStorage("spriteZoom") private var zoom = 1.0
     @State private var sprite: Sprite?
     @State private var poses: [CGImage] = []
+    @State private var original: GIFPreview?
     @State private var epoch = Date()
     @State private var activity: Activity<SpriteActivity>?
     @State private var photo: PhotosPickerItem?
@@ -21,7 +41,7 @@ struct StudioView: View {
 
     private var needsUpdate: Bool {
         guard let state = activity?.content.state else { return true }
-        return state.sprite != sprite || (poses.count > 1 && state.speed != speed)
+        return state.sprite != sprite || zoom != (state.zoom ?? 1) || (poses.count > 1 && state.speed != speed)
     }
 
     var body: some View {
@@ -46,14 +66,26 @@ struct StudioView: View {
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
+                if sprite != nil {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text("Sprite zoom").font(.headline)
+                            Spacer()
+                            Text(zoomLabel).monospacedDigit().foregroundStyle(.secondary)
+                        }
+                        Slider(value: $zoom, in: 1...4, step: 0.25)
+                            .accessibilityLabel("Sprite zoom").accessibilityValue(zoomLabel)
+                    }
+                }
                 if poses.count > 1 {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Time per pose").font(.headline)
-                        Picker("Time per pose", selection: $speed) {
-                            ForEach(PoseSpeed.allCases) { Text($0.title).tag($0) }
+                        Text("Island motion").font(.headline)
+                        Picker("Island motion", selection: $speed) {
+                            ForEach(PoseSpeed.supported) { Text($0.title).tag($0) }
                         }
                         .pickerStyle(.segmented)
-                        Text("Five poses loop on the Island’s timer. iOS can slow or pause the motion.")
+                        Text(original == nil ? "Choose your GIF again for full-speed playback in the large preview." :
+                                "The large preview plays the original GIF. iOS controls how often the Island moves.")
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
@@ -97,13 +129,18 @@ struct StudioView: View {
             guard sprite == nil else { return }
             if let active = activity?.content.state {
                 select(active.sprite)
-                speed = active.speed
+                speed = PoseSpeed.supported.contains(active.speed) ? active.speed : .regular
+                zoom = active.zoom ?? 1
             } else if let saved = UserDefaults.standard.data(forKey: "lastSprite"),
                       let restored = try? JSONDecoder().decode(Sprite.self, from: saved),
                       !restored.images.isEmpty {
                 select(restored)
             } else if let url = Bundle.main.url(forResource: "Example", withExtension: "gif") {
                 await load { try Data(contentsOf: url) }
+            }
+            if original == nil, let current = sprite, current.count > 1 {
+                let restored = await Task.detached { Importer.restorePreview(for: current) }.value
+                if sprite == current { original = restored }
             }
         }
         .onChange(of: scenePhase) { _, phase in if phase == .active { reconnect() } }
@@ -143,17 +180,26 @@ struct StudioView: View {
         } message: { Text(message ?? "") }
     }
 
+    private var zoomLabel: String {
+        "\(zoom.formatted(.number.precision(.fractionLength(0...2))))×"
+    }
+
     private var preview: some View {
-        TimelineView(.periodic(from: epoch, by: Double(speed.rawValue))) { tick in
-            let second = Int(tick.date.timeIntervalSince(epoch).rounded())
-            let index = reduceMotion ? 0 : speed.pose(at: second, count: poses.count)
+        let paused = poses.count < 2 || reduceMotion || scenePhase != .active
+        let islandInterval = speed == .smooth ? 0.1 : Double(speed.rawValue)
+        let schedule = PreviewSchedule(epoch: epoch, islandInterval: islandInterval, original: original, paused: paused)
+        return TimelineView(schedule) { tick in
+            let elapsed = reduceMotion ? 0 : max(0, tick.date.timeIntervalSince(epoch))
+            let digit = Int(elapsed * (speed == .smooth ? 10 : 1)) % 10
+            let index = speed.pose(at: digit, count: poses.count)
+            let pose = poses.indices.contains(index) ? poses[index] : nil
             VStack(spacing: 18) {
                 HStack {
                     Text("Island preview").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                     Spacer()
                     HStack {
-                        if poses.indices.contains(index) {
-                            SpriteImage(image: poses[index]).frame(width: 20, height: 20)
+                        if let pose {
+                            SpriteImage(image: pose, zoom: zoom).frame(width: 20, height: 20)
                         }
                         Spacer()
                     }
@@ -172,8 +218,8 @@ struct StudioView: View {
                             }
                         }
                     }
-                    if poses.indices.contains(index) {
-                        SpriteImage(image: poses[index]).frame(width: 156, height: 156)
+                    if let frame = original?.image(at: elapsed) ?? pose {
+                        SpriteImage(image: frame, zoom: zoom).frame(width: 156, height: 156)
                     }
                 }
                 .frame(height: 182)
@@ -201,10 +247,13 @@ struct StudioView: View {
         do {
             let data = try await source()
             let imported = try await Task.detached(priority: .userInitiated) {
-                try Importer.sprite(from: data)
+                let result = try Importer.read(data)
+                try Importer.savePreview(data: result.preview == nil ? nil : data, for: result.sprite)
+                return result
             }.value
-            select(imported)
-            UserDefaults.standard.set(try JSONEncoder().encode(imported), forKey: "lastSprite")
+            select(imported.sprite)
+            original = imported.preview
+            UserDefaults.standard.set(try JSONEncoder().encode(imported.sprite), forKey: "lastSprite")
         } catch {
             if (error as NSError).code != NSUserCancelledError { message = error.localizedDescription }
         }
@@ -219,7 +268,7 @@ struct StudioView: View {
         }
         busy = true
         defer { busy = false }
-        let state = SpriteActivity.ContentState(sprite: sprite, speed: speed, started: Date())
+        let state = SpriteActivity.ContentState(sprite: sprite, speed: speed, started: Date(), zoom: zoom)
         let content = ActivityContent(state: state, staleDate: nil)
         if let activity {
             await activity.update(content)

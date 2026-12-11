@@ -12,8 +12,93 @@ enum SpriteImportError: LocalizedError {
     }
 }
 
+// Keep the original timing and decode preview-sized frames on demand. The
+// Live Activity receives its own small sample and never needs this file.
+final class GIFPreview {
+    private let source: CGImageSource
+    private let endTimes: [TimeInterval]
+    let duration: TimeInterval
+    private let cache = NSCache<NSNumber, CGImage>()
+
+    init(source: CGImageSource, count: Int) {
+        self.source = source
+        var elapsed = 0.0
+        endTimes = (0..<count).map { index in
+            let properties = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any]
+            let gif = properties?[kCGImagePropertyGIFDictionary] as? [CFString: Any]
+            let delay = gif?[kCGImagePropertyGIFUnclampedDelayTime] as? Double
+                ?? gif?[kCGImagePropertyGIFDelayTime] as? Double ?? 0.1
+            elapsed += delay > 0 ? delay : 0.1
+            return elapsed
+        }
+        duration = elapsed
+        cache.totalCostLimit = 12 * 1024 * 1024
+    }
+
+    func frameIndex(at elapsed: TimeInterval) -> Int {
+        let phase = max(0, elapsed).truncatingRemainder(dividingBy: duration)
+        var low = 0
+        var high = endTimes.count - 1
+        while low < high {
+            let mid = (low + high) / 2
+            if phase < endTimes[mid] { high = mid } else { low = mid + 1 }
+        }
+        return low
+    }
+
+    func image(at elapsed: TimeInterval) -> CGImage? {
+        let index = frameIndex(at: elapsed)
+        let key = NSNumber(value: index)
+        if let cached = cache.object(forKey: key) { return cached }
+        guard let image = Importer.thumbnail(source, index: index, side: 256) else { return nil }
+        cache.setObject(image, forKey: key, cost: image.bytesPerRow * image.height)
+        return image
+    }
+
+    func timeToNextFrame(at elapsed: TimeInterval) -> TimeInterval {
+        endTimes[frameIndex(at: elapsed)] - elapsed.truncatingRemainder(dividingBy: duration)
+    }
+}
+
 enum Importer {
-    static func sprite(from data: Data) throws -> Sprite {
+    private struct SavedGIF: Codable {
+        let sprite: Sprite
+        let data: Data
+    }
+
+    private static func previewURL() throws -> URL {
+        try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                    appropriateFor: nil, create: true).appendingPathComponent("LastGIF.plist")
+    }
+
+    static func savePreview(data: Data?, for sprite: Sprite) throws {
+        let url = try previewURL()
+        if let data {
+            let archive = try PropertyListEncoder().encode(SavedGIF(sprite: sprite, data: data))
+            try archive.write(to: url, options: .atomic)
+        } else if FileManager.default.fileExists(atPath: url.path) {
+            try FileManager.default.removeItem(at: url)
+        }
+    }
+
+    static func restorePreview(for sprite: Sprite) -> GIFPreview? {
+        guard sprite.count > 1,
+              let file = try? Data(contentsOf: previewURL(), options: .mappedIfSafe),
+              let saved = try? PropertyListDecoder().decode(SavedGIF.self, from: file), saved.sprite == sprite,
+              let source = CGImageSourceCreateWithData(saved.data as CFData, nil) else { return nil }
+        let count = CGImageSourceGetCount(source)
+        guard (2...2000).contains(count) else { return nil }
+        return GIFPreview(source: source, count: count)
+    }
+
+    static func thumbnail(_ source: CGImageSource, index: Int, side: Int) -> CGImage? {
+        let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true,
+                                         kCGImageSourceCreateThumbnailWithTransform: true,
+                                         kCGImageSourceThumbnailMaxPixelSize: side]
+        return CGImageSourceCreateThumbnailAtIndex(source, index, options as CFDictionary)
+    }
+
+    static func read(_ data: Data) throws -> (sprite: Sprite, preview: GIFPreview?) {
         guard data.count <= 32 * 1024 * 1024 else { throw SpriteImportError.tooLarge }
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
             throw SpriteImportError.unreadable
@@ -21,27 +106,15 @@ enum Importer {
         let total = CGImageSourceGetCount(source)
         guard total > 0 else { throw SpriteImportError.unreadable }
         guard total <= 2000 else { throw SpriteImportError.tooLarge }
-        var indices = [0]
-        if total > 1 {
-            var endTimes = [Double]()
-            var duration = 0.0
-            for index in 0..<total {
-                let properties = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any]
-                let gif = properties?[kCGImagePropertyGIFDictionary] as? [CFString: Any]
-                let delay = gif?[kCGImagePropertyGIFUnclampedDelayTime] as? Double
-                    ?? gif?[kCGImagePropertyGIFDelayTime] as? Double ?? 0.1
-                duration += delay > 0 ? delay : 0.1
-                endTimes.append(duration)
+        let preview = total > 1 ? GIFPreview(source: source, count: total) : nil
+        let indices = preview.map { animation in
+            (0..<10).map { slot in
+                let phase = slot == 0 ? 0 : (Double(slot) + 0.5) / 10
+                return animation.frameIndex(at: animation.duration * phase)
             }
-            indices = (0..<5).map { position in
-                endTimes.firstIndex(where: { $0 > duration * Double(position) / 5 }) ?? total - 1
-            }
-        }
-        let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true,
-                                         kCGImageSourceCreateThumbnailWithTransform: true,
-                                         kCGImageSourceThumbnailMaxPixelSize: 96]
+        } ?? [0]
         let thumbnails = try indices.map { index in
-            guard let frame = CGImageSourceCreateThumbnailAtIndex(source, index, options as CFDictionary)
+            guard let frame = thumbnail(source, index: index, side: 96)
             else { throw SpriteImportError.unreadable }
             return frame
         }
@@ -53,7 +126,7 @@ enum Importer {
             }
             let data = try (packed as NSData).compressed(using: .zlib) as Data
             if data.count <= 2820 {
-                return Sprite(side: side, count: indices.count, pixels: data)
+                return (Sprite(side: side, count: indices.count, pixels: data), preview)
             }
         }
         throw SpriteImportError.unreadable
