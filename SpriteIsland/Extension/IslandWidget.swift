@@ -12,22 +12,28 @@ private struct IslandSprite: View {
         let poses = state.sprite.images
         ZStack {
             if poses.count > 1 && !reduceMotion && !dimmed {
-                // The system clock can keep rendering after the app is suspended.
-                // Each font paints only its own digit. Cropping to the ones digit
-                // makes exactly one layer reveal its imported image on each tick.
+                // WidgetKit can switch the outgoing and incoming clock masks on
+                // different display frames. Keep a visible pose under that handoff.
+                let fallback = poses.firstIndex(where: isVisibleAtCurrentZoom) ?? 0
+                SpriteImage(image: poses[fallback], zoom: state.zoom ?? 1)
                 ForEach(0..<10) { digit in
-                    SpriteImage(image: poses[state.speed.pose(at: digit, count: poses.count)], zoom: state.zoom ?? 1)
-                        .mask {
-                            clock
-                                .font(.custom("SecondMask\(digit)", fixedSize: side))
-                                .multilineTextAlignment(.trailing)
-                                .lineLimit(1)
-                                .frame(width: side * 12, height: side, alignment: .trailing)
-                                .frame(width: side, height: side, alignment: .trailing)
-                                .clipped()
-                                .environment(\.locale, Locale(identifier: "en_US"))
-                                .environment(\.layoutDirection, .leftToRight)
-                        }
+                    let index = state.speed.pose(at: digit, count: poses.count)
+                    if index != fallback {
+                        SpriteImage(image: poses[index], zoom: state.zoom ?? 1)
+                            // Cover the previous pose even where this one is transparent.
+                            .background(.black)
+                            .mask {
+                                clock
+                                    .font(.custom("SecondMask\(digit)", fixedSize: side))
+                                    .multilineTextAlignment(.trailing)
+                                    .lineLimit(1)
+                                    .frame(width: side * 12, height: side, alignment: .trailing)
+                                    .frame(width: side, height: side, alignment: .trailing)
+                                    .clipped()
+                                    .environment(\.locale, Locale(identifier: "en_US"))
+                                    .environment(\.layoutDirection, .leftToRight)
+                            }
+                    }
                 }
             } else if let first = poses.first {
                 SpriteImage(image: first, zoom: state.zoom ?? 1)
@@ -36,6 +42,21 @@ private struct IslandSprite: View {
         .frame(width: side, height: side)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Island sprite")
+    }
+
+    private func isVisibleAtCurrentZoom(_ image: CGImage) -> Bool {
+        // Sprite.images supplies square, premultiplied RGBA8 images. A GIF's
+        // opening pose may be transparent or outside the centered zoom crop.
+        guard let data = image.dataProvider?.data, let bytes = CFDataGetBytePtr(data) else { return false }
+        let side = image.width
+        let inset = Int((Double(side) - Double(side) / max(1, state.zoom ?? 1)) / 2)
+        for y in inset..<(side - inset) {
+            for x in inset..<(side - inset) {
+                let offset = y * image.bytesPerRow + x * 4
+                if bytes[offset] | bytes[offset + 1] | bytes[offset + 2] != 0 { return true }
+            }
+        }
+        return false
     }
 
     private var clock: Text {
