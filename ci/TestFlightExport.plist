@@ -9,7 +9,11 @@
     <key>teamID</key>
     <string>Q9C64WW846</string>
     <key>signingStyle</key>
-    <string>automatic</string>
+    <string>manual</string>
+    <key>signingCertificate</key>
+    <string>Apple Distribution</string>
+    <key>provisioningProfiles</key>
+    <dict/>
     <key>testFlightInternalTestingOnly</key>
     <true/>
     <key>manageAppVersionAndBuildNumber</key>

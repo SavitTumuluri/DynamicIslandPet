@@ -31,6 +31,14 @@ jobs:
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/SpriteIsland.xcarchive" \
             CODE_SIGNING_ALLOWED=NO
 
+      - name: Install Apple Distribution signing identity and profiles
+        env:
+          IOS_DISTRIBUTION_PRIVATE_KEY: ${{ secrets.IOS_DISTRIBUTION_PRIVATE_KEY }}
+          IOS_DISTRIBUTION_CERTIFICATE: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE }}
+          IOS_APP_PROFILE: ${{ secrets.IOS_APP_PROFILE }}
+          IOS_WIDGET_PROFILE: ${{ secrets.IOS_WIDGET_PROFILE }}
+        run: bash ci/import-testflight-signing.sh
+
       - name: Sign and upload for internal testing
         shell: bash
         env:
@@ -59,6 +67,6 @@ jobs:
           fi
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/SpriteIsland.xcarchive" \
-            -exportPath "$RUNNER_TEMP/TestFlight" -exportOptionsPlist ci/TestFlightExport.plist \
+            -exportPath "$RUNNER_TEMP/TestFlight" -exportOptionsPlist "$RUNNER_TEMP/TestFlightExport.plist" \
             -allowProvisioningUpdates -authenticationKeyPath "$keyfile" \
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
