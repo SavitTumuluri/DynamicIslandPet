@@ -8,35 +8,26 @@ private struct IslandSprite: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isLuminanceReduced) private var dimmed
 
+    private var playback: IslandPlayback { IslandPlayback(speed: state.speed, gifDuration: state.gifDuration) }
+    private var position: SpritePosition { state.position ?? SpritePosition() }
+
     var body: some View {
         let poses = state.sprite.images
         ZStack {
             if poses.count > 1 && !reduceMotion && !dimmed {
-                // WidgetKit can switch the outgoing and incoming clock masks on
-                // different display frames. Keep a visible pose under that handoff.
+                let timing = playback
                 let fallback = poses.firstIndex(where: isVisibleAtCurrentZoom) ?? 0
-                SpriteImage(image: poses[fallback], zoom: state.zoom ?? 1)
-                ForEach(0..<10) { digit in
-                    let index = state.speed.pose(at: digit, count: poses.count)
+                sprite(poses[fallback])
+                ForEach(0..<10) { slot in
+                    let index = timing.pose(forMask: slot, count: poses.count)
                     if index != fallback {
-                        SpriteImage(image: poses[index], zoom: state.zoom ?? 1)
-                            // Cover the previous pose even where this one is transparent.
+                        sprite(poses[index])
                             .background(.black)
-                            .mask {
-                                clock
-                                    .font(.custom("SecondMask\(digit)", fixedSize: side))
-                                    .multilineTextAlignment(.trailing)
-                                    .lineLimit(1)
-                                    .frame(width: side * 12, height: side, alignment: .trailing)
-                                    .frame(width: side, height: side, alignment: .trailing)
-                                    .clipped()
-                                    .environment(\.locale, Locale(identifier: "en_US"))
-                                    .environment(\.layoutDirection, .leftToRight)
-                            }
+                            .mask { clockMask(timing, slot: slot) }
                     }
                 }
             } else if let first = poses.first {
-                SpriteImage(image: first, zoom: state.zoom ?? 1)
+                sprite(first)
             }
         }
         .frame(width: side, height: side)
@@ -44,14 +35,33 @@ private struct IslandSprite: View {
         .accessibilityLabel("Island sprite")
     }
 
+    private func sprite(_ image: CGImage) -> some View {
+        SpriteImage(image: image, zoom: state.zoom ?? 1, position: position, side: side)
+    }
+
+    private func clockMask(_ timing: IslandPlayback, slot: Int) -> some View {
+        // The font shapes the clock digits into a strip with one solid pose cell.
+        // Keeping the fallback below it also covers a late system clock update.
+        clock(timing.grid)
+            .font(.custom(timing.font(forMask: slot), fixedSize: side))
+            .multilineTextAlignment(.trailing)
+            .lineLimit(1)
+            .frame(width: side * 28, height: side, alignment: .trailing)
+            .offset(x: side * CGFloat(timing.trailingCells(forMask: slot)))
+            .frame(width: side, height: side, alignment: .trailing)
+            .clipped()
+            .environment(\.locale, Locale(identifier: "en_US"))
+            .environment(\.layoutDirection, .leftToRight)
+    }
+
     private func isVisibleAtCurrentZoom(_ image: CGImage) -> Bool {
         // Sprite.images supplies square, premultiplied RGBA8 images. A GIF's
-        // opening pose may be transparent or outside the centered zoom crop.
+        // opening pose may be transparent or outside the positioned zoom crop.
         guard let data = image.dataProvider?.data, let bytes = CFDataGetBytePtr(data) else { return false }
-        let side = image.width
-        let inset = Int((Double(side) - Double(side) / max(1, state.zoom ?? 1)) / 2)
-        for y in inset..<(side - inset) {
-            for x in inset..<(side - inset) {
+        let crop = position.visiblePixels(side: image.width, zoom: state.zoom ?? 1)
+        guard !crop.isEmpty else { return false }
+        for y in Int(crop.minY)..<Int(crop.maxY) {
+            for x in Int(crop.minX)..<Int(crop.maxX) {
                 let offset = y * image.bytesPerRow + x * 4
                 if bytes[offset] | bytes[offset + 1] | bytes[offset + 2] != 0 { return true }
             }
@@ -59,8 +69,8 @@ private struct IslandSprite: View {
         return false
     }
 
-    private var clock: Text {
-        if #available(iOS 18.0, *), state.speed == .smooth {
+    private func clock(_ field: IslandPlayback.Grid) -> Text {
+        if #available(iOS 18.0, *), field == .tenths {
             return Text(.currentDate, format: .stopwatch(startingAt: state.started, maxPrecision: .milliseconds(100)))
         }
         return Text(timerInterval: state.started...state.started.addingTimeInterval(8 * 3600),
@@ -77,7 +87,7 @@ struct IslandWidget: Widget {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Sprite Island").font(.headline)
                     Text(context.state.sprite.count == 1 ? "Still image" :
-                            context.state.speed == .smooth ? "Smooth motion" : "\(context.state.speed.title) per pose")
+                            context.state.speed.title)
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -95,9 +105,9 @@ struct IslandWidget: Widget {
                     Text("Sprite Island").font(.caption).foregroundStyle(.secondary)
                 }
             } compactLeading: {
-                IslandSprite(state: context.state, side: 21)
+                if context.state.position?.trailing != true { IslandSprite(state: context.state, side: 21) }
             } compactTrailing: {
-                EmptyView()
+                if context.state.position?.trailing == true { IslandSprite(state: context.state, side: 21) }
             } minimal: {
                 IslandSprite(state: context.state, side: 20)
             }

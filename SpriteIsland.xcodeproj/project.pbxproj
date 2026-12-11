@@ -65,6 +65,17 @@
 			path = SpriteIsland/Shared/SpriteActivity.swift;
 			sourceTree = SOURCE_ROOT;
 		};
+		F204E6E3819A4F7C95CAB401 = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			name = IslandLoops.ttc;
+			path = SpriteIsland/Extension/Fonts/IslandLoops.ttc;
+			sourceTree = SOURCE_ROOT;
+		};
+		F204E6E3819A4F7C95CAB402 = {
+			isa = PBXBuildFile;
+			fileRef = F204E6E3819A4F7C95CAB401;
+		};
 		92A4F6E584C0D53CA0418FA7 = {
 			isa = PBXFileReference;
 			lastKnownFileType = file;
@@ -174,6 +185,7 @@
 		659087D3CA23DB6AE11E0A43 = {
 			isa = PBXGroup;
 			children = (
+				F204E6E3819A4F7C95CAB401,
 				92A4F6E584C0D53CA0418FA7,
 				62DBA47AFE634F37E43EFC16,
 				C046EF3FA6E0C08675728324,
@@ -263,6 +275,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F204E6E3819A4F7C95CAB402,
 				2DC4A9C17E262B6BE2CFE068,
 				33F65182ED8F0B0B33DC9E51,
 				6DB14D5227C77A77AE2273E6,

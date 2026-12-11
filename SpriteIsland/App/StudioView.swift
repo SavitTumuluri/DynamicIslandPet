@@ -10,6 +10,7 @@ private struct PreviewSchedule: TimelineSchedule {
     let epoch: Date
     let islandInterval: TimeInterval
     let original: GIFPreview?
+    let previewRate: Double
     let paused: Bool
 
     func entries(from startDate: Date, mode: Mode) -> UnfoldFirstSequence<Date> {
@@ -18,7 +19,7 @@ private struct PreviewSchedule: TimelineSchedule {
             // Move just beyond this boundary to avoid rounding back onto the same frame.
             let elapsed = max(0, date.timeIntervalSince(epoch)) + 0.00001
             let islandWait = islandInterval - elapsed.truncatingRemainder(dividingBy: islandInterval)
-            let wait = min(islandWait, original?.timeToNextFrame(at: elapsed) ?? islandWait)
+            let wait = min(islandWait, original.map { $0.timeToNextFrame(at: elapsed * previewRate) / previewRate } ?? islandWait)
             return epoch.addingTimeInterval(elapsed + wait + 0.00001)
         }
     }
@@ -29,6 +30,11 @@ struct StudioView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("poseSpeed") private var speed: PoseSpeed = PoseSpeed.supported.first ?? .regular
     @AppStorage("spriteZoom") private var zoom = 1.0
+    @AppStorage("spriteX") private var spriteX = 0.0
+    @AppStorage("spriteY") private var spriteY = 0.0
+    @AppStorage("trailingSprite") private var trailing = false
+    @GestureState private var drag = CGSize.zero
+    @State private var restoredDuration: TimeInterval?
     @State private var sprite: Sprite?
     @State private var poses: [CGImage] = []
     @State private var original: GIFPreview?
@@ -39,9 +45,16 @@ struct StudioView: View {
     @State private var busy = false
     @State private var message: String?
 
+    private var position: SpritePosition { SpritePosition(x: spriteX, y: spriteY, trailing: trailing) }
+    private var draftPosition: SpritePosition { position.moved(by: drag, side: 156, zoom: zoom) }
+    private var duration: TimeInterval? { original?.duration ?? restoredDuration }
+    private var playback: IslandPlayback { IslandPlayback(speed: speed, gifDuration: duration) }
+
     private var needsUpdate: Bool {
         guard let state = activity?.content.state else { return true }
-        return state.sprite != sprite || zoom != (state.zoom ?? 1) || (poses.count > 1 && state.speed != speed)
+        return state.sprite != sprite || zoom != (state.zoom ?? 1)
+            || position != (state.position ?? SpritePosition())
+            || (poses.count > 1 && (state.speed != speed || state.gifDuration != duration))
     }
 
     var body: some View {
@@ -76,16 +89,34 @@ struct StudioView: View {
                         Slider(value: $zoom, in: 1...4, step: 0.25)
                             .accessibilityLabel("Sprite zoom").accessibilityValue(zoomLabel)
                     }
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text("Sprite position").font(.headline)
+                            Spacer()
+                            Button("Recenter") { spriteX = 0; spriteY = 0 }
+                                .disabled(spriteX == 0 && spriteY == 0)
+                        }
+                        Picker("Island side", selection: $trailing) {
+                            Text("Left").tag(false)
+                            Text("Right").tag(true)
+                        }
+                        .pickerStyle(.segmented)
+                        Text("Drag the sprite in the large preview to fine-tune its position.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
                 }
                 if poses.count > 1 {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Island motion").font(.headline)
-                        Picker("Island motion", selection: $speed) {
-                            ForEach(PoseSpeed.supported) { Text($0.title).tag($0) }
+                        HStack {
+                            Text("Island speed").font(.headline)
+                            Spacer()
+                            Picker("Island speed", selection: $speed) {
+                                ForEach(PoseSpeed.supported) { Text($0.title).tag($0) }
+                            }
+                            .pickerStyle(.menu)
                         }
-                        .pickerStyle(.segmented)
-                        Text(original == nil ? "Choose your GIF again for full-speed playback in the large preview." :
-                                "The large preview plays the original GIF. iOS controls how often the Island moves.")
+                        Text(duration == nil ? "Choose the original GIF again to match its timing." :
+                                "One Island loop takes about \(playback.loop.formatted(.number.precision(.fractionLength(0...1)))) s.")
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
@@ -131,6 +162,11 @@ struct StudioView: View {
                 select(active.sprite)
                 speed = PoseSpeed.supported.contains(active.speed) ? active.speed : .regular
                 zoom = active.zoom ?? 1
+                let savedPosition = active.position ?? SpritePosition()
+                spriteX = savedPosition.x
+                spriteY = savedPosition.y
+                trailing = savedPosition.trailing
+                restoredDuration = active.gifDuration
             } else if let saved = UserDefaults.standard.data(forKey: "lastSprite"),
                       let restored = try? JSONDecoder().decode(Sprite.self, from: saved),
                       !restored.images.isEmpty {
@@ -186,24 +222,26 @@ struct StudioView: View {
 
     private var preview: some View {
         let paused = poses.count < 2 || reduceMotion || scenePhase != .active
-        let islandInterval = speed == .smooth ? 0.1 : Double(speed.rawValue)
-        let schedule = PreviewSchedule(epoch: epoch, islandInterval: islandInterval, original: original, paused: paused)
+        let timing = playback
+        let previewRate = (original?.duration ?? timing.previewLoop) / timing.previewLoop
+        let schedule = PreviewSchedule(epoch: epoch, islandInterval: timing.tick, original: original,
+                                       previewRate: previewRate, paused: paused)
         return TimelineView(schedule) { tick in
             let elapsed = reduceMotion ? 0 : max(0, tick.date.timeIntervalSince(epoch))
-            let digit = Int(elapsed * (speed == .smooth ? 10 : 1)) % 10
-            let index = speed.pose(at: digit, count: poses.count)
+            let index = timing.pose(atTick: Int(elapsed / timing.tick), count: poses.count)
             let pose = poses.indices.contains(index) ? poses[index] : nil
             VStack(spacing: 18) {
                 HStack {
                     Text("Island preview").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                     Spacer()
                     HStack {
+                        if trailing { Spacer() }
                         if let pose {
-                            SpriteImage(image: pose, zoom: zoom).frame(width: 20, height: 20)
+                            SpriteImage(image: pose, zoom: zoom, position: draftPosition, side: 20)
                         }
-                        Spacer()
+                        if !trailing { Spacer() }
                     }
-                    .padding(.leading, 8)
+                    .padding(.horizontal, 8)
                     .frame(width: 110, height: 31)
                     .background(.black, in: Capsule())
                     .overlay(Capsule().strokeBorder(.white.opacity(0.14)))
@@ -218,17 +256,31 @@ struct StudioView: View {
                             }
                         }
                     }
-                    if let frame = original?.image(at: elapsed) ?? pose {
-                        SpriteImage(image: frame, zoom: zoom).frame(width: 156, height: 156)
+                    if let frame = original?.image(at: elapsed * previewRate) ?? pose {
+                        SpriteImage(image: frame, zoom: zoom, position: draftPosition, side: 156)
                     }
                 }
                 .frame(height: 182)
+                .contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 3)
+                    .updating($drag) { value, translation, _ in translation = value.translation }
+                    .onEnded { moveSprite(by: $0.translation) })
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Selected sprite preview")
+                .accessibilityAction(named: "Move left") { moveSprite(by: CGSize(width: -12, height: 0)) }
+                .accessibilityAction(named: "Move right") { moveSprite(by: CGSize(width: 12, height: 0)) }
+                .accessibilityAction(named: "Move up") { moveSprite(by: CGSize(width: 0, height: -12)) }
+                .accessibilityAction(named: "Move down") { moveSprite(by: CGSize(width: 0, height: 12)) }
             }
             .padding(18)
             .background(surface, in: RoundedRectangle(cornerRadius: 24))
         }
+    }
+
+    private func moveSprite(by translation: CGSize) {
+        let moved = position.moved(by: translation, side: 156, zoom: zoom)
+        spriteX = moved.x
+        spriteY = moved.y
     }
 
     private func reconnect() {
@@ -253,6 +305,7 @@ struct StudioView: View {
             }.value
             select(imported.sprite)
             original = imported.preview
+            restoredDuration = nil
             UserDefaults.standard.set(try JSONEncoder().encode(imported.sprite), forKey: "lastSprite")
         } catch {
             if (error as NSError).code != NSUserCancelledError { message = error.localizedDescription }
@@ -268,7 +321,8 @@ struct StudioView: View {
         }
         busy = true
         defer { busy = false }
-        let state = SpriteActivity.ContentState(sprite: sprite, speed: speed, started: Date(), zoom: zoom)
+        let state = SpriteActivity.ContentState(sprite: sprite, speed: speed, started: Date(), zoom: zoom,
+                                                position: position, gifDuration: duration)
         let content = ActivityContent(state: state, staleDate: nil)
         if let activity {
             await activity.update(content)
