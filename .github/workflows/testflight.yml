@@ -1,0 +1,64 @@
+name: Upload internal TestFlight build
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: internal-testflight
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/master'
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Archive the iPhone app and widget
+        shell: bash
+        run: |
+          set -euo pipefail
+          for plist in SpriteIsland/App/Info.plist SpriteIsland/Extension/Info.plist; do
+            plutil -replace CFBundleVersion -string "$GITHUB_RUN_NUMBER" "$plist"
+          done
+          xcodebuild archive \
+            -project SpriteIsland.xcodeproj -scheme SpriteIsland -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/SpriteIsland.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Sign and upload for internal testing
+        shell: bash
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [[ ! "$ASC_KEY_ID" =~ ^[A-Z0-9]{10}$ || ! "$ASC_ISSUER_ID" =~ ^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$ ]]; then
+            echo "::error::Check the Key ID and Issuer ID in Actions secrets."
+            exit 1
+          fi
+          # Reject the previously exposed credential before contacting Apple.
+          if [[ "$(printf '%s' "$ASC_KEY_ID" | shasum -a 256 | cut -d' ' -f1)" == '787c63a4ab71162a30fdb66fc6d6e9125971ac47087a42203cdc3976fb4035a5' ]]; then
+            echo "::error::Replace the exposed API key in App Store Connect and update the Actions secrets."
+            exit 1
+          fi
+          keyfile="$(mktemp "$RUNNER_TEMP/asc-key.XXXXXX")"
+          trap 'rm -f "$keyfile"' EXIT
+          printf '%s\n' "$ASC_PRIVATE_KEY" | tr -d '\r' > "$keyfile"
+          unset ASC_PRIVATE_KEY
+          if ! openssl pkey -in "$keyfile" -noout -passin pass: 2>/dev/null; then
+            echo "::error::ASC_PRIVATE_KEY must contain the complete, multiline .p8 file."
+            exit 1
+          fi
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/SpriteIsland.xcarchive" \
+            -exportPath "$RUNNER_TEMP/TestFlight" -exportOptionsPlist ci/TestFlightExport.plist \
+            -allowProvisioningUpdates -authenticationKeyPath "$keyfile" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
