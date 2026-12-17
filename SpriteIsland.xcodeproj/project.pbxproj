@@ -18,9 +18,9 @@
 		};
 		9A735E38BEA772611E9787AE = {
 			isa = PBXFileReference;
-			lastKnownFileType = image.gif;
-			name = Example.gif;
-			path = SpriteIsland/App/Example.gif;
+			lastKnownFileType = folder;
+			name = Starters;
+			path = SpriteIsland/App/Starters;
 			sourceTree = SOURCE_ROOT;
 		};
 		867B30F0B2708062C4CF0A49 = {
@@ -43,6 +43,61 @@
 			name = SpriteIslandApp.swift;
 			path = SpriteIsland/App/SpriteIslandApp.swift;
 			sourceTree = SOURCE_ROOT;
+		};
+		8BC296AB3C6050C3B96B6E14 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = StudioPreview.swift;
+			path = SpriteIsland/App/StudioPreview.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		909A06612C7950663BB952B6 = {
+			isa = PBXBuildFile;
+			fileRef = 8BC296AB3C6050C3B96B6E14;
+		};
+		51A6C237AF4B63BBCDEE134A = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = SpriteCollectionView.swift;
+			path = SpriteIsland/App/SpriteCollectionView.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		C25AB5F7552ADEAA44BDB78B = {
+			isa = PBXBuildFile;
+			fileRef = 51A6C237AF4B63BBCDEE134A;
+		};
+		EEF1554C23B556FFBA9CC887 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = StudioSheets.swift;
+			path = SpriteIsland/App/StudioSheets.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		0FD61A5C2212E1A3F4452F61 = {
+			isa = PBXBuildFile;
+			fileRef = EEF1554C23B556FFBA9CC887;
+		};
+		CA13492FE553D86706074061 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = SpriteLibrary.swift;
+			path = SpriteIsland/App/SpriteLibrary.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		8939DF42351232AFEF4A2D49 = {
+			isa = PBXBuildFile;
+			fileRef = CA13492FE553D86706074061;
+		};
+		FB002CF1041B675274EE71F3 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = AppTheme.swift;
+			path = SpriteIsland/App/AppTheme.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		0C739BC55FF3F7AD1FDD0D60 = {
+			isa = PBXBuildFile;
+			fileRef = FB002CF1041B675274EE71F3;
 		};
 		AB6B72C40B822A1E0CE3F72C = {
 			isa = PBXFileReference;
@@ -169,6 +224,11 @@
 				50F8D471604DEE204CBDF5A1,
 				A4D7E20FA334C3644B0F7151,
 				AB6B72C40B822A1E0CE3F72C,
+				FB002CF1041B675274EE71F3,
+				CA13492FE553D86706074061,
+				EEF1554C23B556FFBA9CC887,
+				51A6C237AF4B63BBCDEE134A,
+				8BC296AB3C6050C3B96B6E14,
 			);
 			name = App;
 			sourceTree = "<group>";
@@ -384,6 +444,11 @@
 				15BE087E9D0279AEDDAC0390,
 				1BA2C3DF87D1F0D7290599A3,
 				C8A9550CAE0E161C827155F0,
+				0C739BC55FF3F7AD1FDD0D60,
+				8939DF42351232AFEF4A2D49,
+				0FD61A5C2212E1A3F4452F61,
+				C25AB5F7552ADEAA44BDB78B,
+				909A06612C7950663BB952B6,
 				58C34593E80667F88103C8E5,
 				EFFB11EDB2D382F807514CB4,
 			);

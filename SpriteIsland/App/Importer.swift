@@ -61,36 +61,6 @@ final class GIFPreview {
 }
 
 enum Importer {
-    private struct SavedGIF: Codable {
-        let sprite: Sprite
-        let data: Data
-    }
-
-    private static func previewURL() throws -> URL {
-        try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
-                                    appropriateFor: nil, create: true).appendingPathComponent("LastGIF.plist")
-    }
-
-    static func savePreview(data: Data?, for sprite: Sprite) throws {
-        let url = try previewURL()
-        if let data {
-            let archive = try PropertyListEncoder().encode(SavedGIF(sprite: sprite, data: data))
-            try archive.write(to: url, options: .atomic)
-        } else if FileManager.default.fileExists(atPath: url.path) {
-            try FileManager.default.removeItem(at: url)
-        }
-    }
-
-    static func restorePreview(for sprite: Sprite) -> GIFPreview? {
-        guard sprite.count > 1,
-              let file = try? Data(contentsOf: previewURL(), options: .mappedIfSafe),
-              let saved = try? PropertyListDecoder().decode(SavedGIF.self, from: file), saved.sprite == sprite,
-              let source = CGImageSourceCreateWithData(saved.data as CFData, nil) else { return nil }
-        let count = CGImageSourceGetCount(source)
-        guard (2...2000).contains(count) else { return nil }
-        return GIFPreview(source: source, count: count)
-    }
-
     static func thumbnail(_ source: CGImageSource, index: Int, side: Int) -> CGImage? {
         let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true,
                                          kCGImageSourceCreateThumbnailWithTransform: true,
@@ -98,7 +68,7 @@ enum Importer {
         return CGImageSourceCreateThumbnailAtIndex(source, index, options as CFDictionary)
     }
 
-    static func read(_ data: Data) throws -> (sprite: Sprite, preview: GIFPreview?) {
+    private static func decode(_ data: Data) throws -> (source: CGImageSource, preview: GIFPreview?) {
         guard data.count <= 32 * 1024 * 1024 else { throw SpriteImportError.tooLarge }
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
             throw SpriteImportError.unreadable
@@ -106,7 +76,15 @@ enum Importer {
         let total = CGImageSourceGetCount(source)
         guard total > 0 else { throw SpriteImportError.unreadable }
         guard total <= 2000 else { throw SpriteImportError.tooLarge }
-        let preview = total > 1 ? GIFPreview(source: source, count: total) : nil
+        return (source, total > 1 ? GIFPreview(source: source, count: total) : nil)
+    }
+
+    static func preview(_ data: Data) throws -> GIFPreview? {
+        try decode(data).preview
+    }
+
+    static func read(_ data: Data) throws -> (sprite: Sprite, preview: GIFPreview?) {
+        let (source, preview) = try decode(data)
         let indices = preview.map { animation in
             (0..<10).map { slot in
                 let phase = slot == 0 ? 0 : (Double(slot) + 0.5) / 10
