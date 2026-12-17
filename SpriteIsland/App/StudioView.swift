@@ -67,6 +67,7 @@ struct StudioView: View {
     @AppStorage("appColor") private var appColor = "lavender"
     @State private var library = SpriteLibrary()
     @State private var activity: Activity<SpriteActivity>?
+    @State private var liveState: SpriteActivity.ContentState?
     @State private var sheet: Sheet?
     @State private var showLibrary = false
     @State private var requestedSource: ImportSource?
@@ -82,7 +83,7 @@ struct StudioView: View {
     }
 
     private var needsUpdate: Bool {
-        guard let state = activity?.content.state, let item = library.selected else { return false }
+        guard let state = liveState, let item = library.selected else { return false }
         return state.sprite != item.sprite || item.settings.zoom != (state.zoom ?? 1)
             || item.settings.position != (state.position ?? SpritePosition())
             || (item.sprite.count > 1 && (state.speed != item.settings.speed || state.gifDuration != item.duration))
@@ -136,10 +137,18 @@ struct StudioView: View {
             .task {
                 reconnect()
                 if library.items.isEmpty {
-                    perform { try await library.restore(active: activity?.content.state) }
+                    perform { try await library.restore(active: liveState) }
                 }
             }
             .onChange(of: scenePhase) { _, phase in if phase == .active { reconnect() } }
+            .task(id: activity?.id) {
+                // ActivityKit can deliver the new content after update() returns.
+                guard let current = activity else { return }
+                for await content in current.contentUpdates {
+                    guard current.id == activity?.id, !Task.isCancelled else { return }
+                    liveState = content.state
+                }
+            }
             .task(id: activity?.id) {
                 guard let activity else { return }
                 for await state in activity.activityStateUpdates {
@@ -275,7 +284,7 @@ struct StudioView: View {
                     Text(needsUpdate ? "Changes pending" : "Live on your Island")
                     Spacer()
                     if needsUpdate {
-                        if let live = activity?.content.state,
+                        if let live = liveState,
                            let entry = library.items.first(where: { $0.sprite == live.sprite }) {
                             Button("Discard") {
                                 perform {
@@ -338,7 +347,7 @@ struct StudioView: View {
         showLibrary = false
         perform {
             try await library.remove(item)
-            if let activity, activity.content.state.sprite == item.sprite {
+            if let activity, liveState?.sprite == item.sprite {
                 await activity.end(nil, dismissalPolicy: .immediate)
                 reconnect()
             }
@@ -359,6 +368,7 @@ struct StudioView: View {
 
     private func reconnect() {
         activity = Activity<SpriteActivity>.activities.first { [.active, .stale].contains($0.activityState) }
+        liveState = activity?.content.state
     }
 
     private func stop() {
@@ -381,9 +391,9 @@ struct StudioView: View {
         let content = ActivityContent(state: state, staleDate: nil)
         if let activity {
             await activity.update(content)
-            reconnect()
         } else {
             activity = try Activity.request(attributes: SpriteActivity(), content: content, pushType: nil)
+            liveState = activity?.content.state
         }
     }
 }
