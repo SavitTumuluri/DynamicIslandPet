@@ -32,7 +32,7 @@ private extension Color.Resolved {
 }
 
 struct AppTheme {
-    fileprivate static let lavender = AppTheme("lavender", "Lavender", 0xC4ADFF, selected: 0x3A2D59)
+    static let lavender = AppTheme("lavender", "Lavender", 0xC4ADFF, selected: 0x3A2D59)
     fileprivate static let presets = [
         lavender,
         AppTheme("skyToViolet", "Sky to violet", 0x9ECFFF, selected: 0x293754),
@@ -103,7 +103,11 @@ struct ColorSettingsView: View {
     @Binding private var appColor: String
     @State private var draft: AppTheme
     @State private var pickingColor = false
+    @State private var showingGuide = false
 
+    private static let supportURL = URL(string: "https://savittumuluri.github.io/DynamicIslandPet/")!
+    private static let privacyURL = supportURL.appending(path: "privacy.html")
+    private let sheetBackground = Color(hex: 0x1B1A2A)
     private let secondaryText = Color(hex: 0xBDBBCD)
     private let customBackground = Color(hex: 0x2C2A3C)
 
@@ -118,35 +122,39 @@ struct ColorSettingsView: View {
                 header
                 swatches.padding(.top, 15)
                 customButton.padding(.top, 25)
-                Button {
-                    appColor = draft.rawValue
-                    dismiss()
-                } label: {
-                    Label("Done", systemImage: "checkmark")
-                        .font(.headline)
-                        .foregroundStyle(draft.ink)
-                        .padding(.vertical, 10)
-                        .frame(maxWidth: .infinity, minHeight: 56)
-                        .background(draft.fill, in: Capsule())
-                        .overlay(Capsule().strokeBorder(draft.edge))
-                }
-                .padding(.top, 32)
+                resources.padding(.top, 22)
             }
             .buttonStyle(.plain)
             .foregroundStyle(.white)
             .frame(maxWidth: 540)
             .padding(.horizontal, 20)
             .padding(.top, 26)
-            .padding(.bottom, 15)
+            .padding(.bottom, 12)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(508), .large])
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button {
+                appColor = draft.rawValue
+                dismiss()
+            } label: {
+                Label("Done", systemImage: "checkmark").primaryAction(draft)
+            }
+            .buttonStyle(.plain)
+            .frame(maxWidth: 540)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .background(sheetBackground)
+        }
+        .presentationDetents(typeSize > .large ? [.large] : [.height(706), .large])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(32)
-        .presentationBackground(Color(hex: 0x1B1A2A))
+        .presentationBackground(sheetBackground)
         .preferredColorScheme(.dark)
         .sheet(isPresented: $pickingColor) {
             CustomColorPicker(theme: $draft)
+        }
+        .fullScreenCover(isPresented: $showingGuide) {
+            WelcomeView(theme: draft, actionTitle: "Done") { showingGuide = false }
         }
     }
 
@@ -260,6 +268,47 @@ struct ColorSettingsView: View {
         .accessibilityLabel("Custom color")
         .accessibilityValue(draft.isCustom ? draft.rawValue : "")
         .accessibilityAddTraits(draft.isCustom ? .isSelected : [])
+    }
+
+    private var resources: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Help & privacy").font(.headline).accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) {
+                Button { showingGuide = true } label: {
+                    resourceRow("Quick start guide", icon: "book")
+                }
+                Divider()
+                Link(destination: Self.privacyURL) {
+                    resourceRow("Privacy Policy", icon: "hand.raised", external: true)
+                }
+                Divider()
+                Link(destination: Self.supportURL) {
+                    resourceRow("Get Support", icon: "questionmark.circle", external: true)
+                }
+            }
+            .padding(.horizontal, 16)
+            .background(customBackground, in: RoundedRectangle(cornerRadius: 17))
+            .overlay(RoundedRectangle(cornerRadius: 17).strokeBorder(.white.opacity(0.06)))
+        }
+    }
+
+    private func resourceRow(_ title: LocalizedStringKey, icon: String, external: Bool = false) -> some View {
+        HStack(spacing: 13) {
+            Image(systemName: icon)
+                .foregroundStyle(draft.accent)
+                .frame(width: 31)
+                .accessibilityHidden(true)
+            Text(title)
+            Spacer(minLength: 0)
+            Image(systemName: external ? "arrow.up.right" : "chevron.right")
+                .font(.footnote.bold())
+                .foregroundStyle(secondaryText)
+                .accessibilityHidden(true)
+        }
+        .font(.callout.weight(.semibold))
+        .padding(.vertical, 8)
+        .frame(minHeight: 50)
+        .contentShape(Rectangle())
     }
 }
 

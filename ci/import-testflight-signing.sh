@@ -31,6 +31,11 @@ security list-keychains -d user -s "$keychain" "$HOME/Library/Keychains/login.ke
 
 options="$RUNNER_TEMP/TestFlightExport.plist"
 cp ci/TestFlightExport.plist "$options"
+case "${DISTRIBUTION:-internal}" in
+  internal)  plutil -replace testFlightInternalTestingOnly -bool YES "$options" ;;
+  app-store) plutil -replace testFlightInternalTestingOnly -bool NO "$options" ;;
+  *) echo "::error::Unknown distribution mode."; exit 1 ;;
+esac
 profile_dir="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
 mkdir -p "$profile_dir"
 for target in app widget; do

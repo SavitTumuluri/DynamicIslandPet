@@ -13,10 +13,10 @@ private struct IslandSprite: View {
 
     var body: some View {
         let poses = state.sprite.images
+        let fallback = poses.firstIndex(where: isVisibleAtCurrentZoom) ?? 0
         ZStack {
             if poses.count > 1 && !reduceMotion && !dimmed {
                 let timing = playback
-                let fallback = poses.firstIndex(where: isVisibleAtCurrentZoom) ?? 0
                 sprite(poses[fallback])
                 ForEach(0..<10) { slot in
                     let index = timing.pose(forMask: slot, count: poses.count)
@@ -26,8 +26,8 @@ private struct IslandSprite: View {
                             .mask { clockMask(timing, slot: slot) }
                     }
                 }
-            } else if let first = poses.first {
-                sprite(first)
+            } else if !poses.isEmpty {
+                sprite(poses[fallback])
             }
         }
         .frame(width: side, height: side)

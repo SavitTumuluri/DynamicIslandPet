@@ -5,6 +5,28 @@
 	};
 	objectVersion = 56;
 	objects = {
+		93F8AC029A89D572B3371061 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xml;
+			name = PrivacyInfo.xcprivacy;
+			path = SpriteIsland/App/PrivacyInfo.xcprivacy;
+			sourceTree = SOURCE_ROOT;
+		};
+		93F8AC029A89D572B3371062 = {
+			isa = PBXBuildFile;
+			fileRef = 93F8AC029A89D572B3371061;
+		};
+		93F8AC029A89D572B3371063 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = WelcomeView.swift;
+			path = SpriteIsland/App/WelcomeView.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		93F8AC029A89D572B3371064 = {
+			isa = PBXBuildFile;
+			fileRef = 93F8AC029A89D572B3371063;
+		};
 		88F2B157C4BE4779BC36F7FE = {
 			isa = PBXFileReference;
 			lastKnownFileType = folder.assetcatalog;
@@ -222,6 +244,8 @@
 				9A735E38BEA772611E9787AE,
 				867B30F0B2708062C4CF0A49,
 				50F8D471604DEE204CBDF5A1,
+				93F8AC029A89D572B3371061,
+				93F8AC029A89D572B3371063,
 				A4D7E20FA334C3644B0F7151,
 				AB6B72C40B822A1E0CE3F72C,
 				FB002CF1041B675274EE71F3,
@@ -444,6 +468,7 @@
 				15BE087E9D0279AEDDAC0390,
 				1BA2C3DF87D1F0D7290599A3,
 				C8A9550CAE0E161C827155F0,
+				93F8AC029A89D572B3371064,
 				0C739BC55FF3F7AD1FDD0D60,
 				8939DF42351232AFEF4A2D49,
 				0FD61A5C2212E1A3F4452F61,
@@ -463,6 +488,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				EBD58BC470B8472C8EFF9FD2,
+				93F8AC029A89D572B3371062,
 				D7E7C7CD48FB6ECC90330877,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

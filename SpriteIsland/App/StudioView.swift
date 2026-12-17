@@ -281,7 +281,7 @@ struct StudioView: View {
             if activity != nil {
                 HStack {
                     Circle().frame(width: 7).foregroundStyle(needsUpdate ? Color.orange : theme.accent)
-                    Text(needsUpdate ? "Changes pending" : "Live on your Island")
+                    Text(needsUpdate ? "Changes pending" : "Live Activity running")
                     Spacer()
                     if needsUpdate {
                         if let live = liveState,
@@ -304,7 +304,7 @@ struct StudioView: View {
                 Button { perform { try await apply() } } label: {
                     HStack(spacing: 11) {
                         Image(systemName: activity == nil ? "capsule" : "checkmark")
-                        Text(activity == nil ? "Show on Dynamic Island" : "Apply changes")
+                        Text(activity == nil ? "Start Live Activity" : "Apply changes")
                     }
                     .primaryAction(theme)
                 }
